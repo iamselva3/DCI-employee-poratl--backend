@@ -1,8 +1,16 @@
 export class AdminController {
-  constructor(addEmployeeUseCase, deleteEmployeeUseCase, listEmployeesUseCase) {
+  constructor(
+    addEmployeeUseCase,
+    deleteEmployeeUseCase,
+    listEmployeesUseCase,
+    getOfficeLocationUseCase,
+    updateOfficeLocationUseCase
+  ) {
     this.addEmployeeUseCase = addEmployeeUseCase;
     this.deleteEmployeeUseCase = deleteEmployeeUseCase;
     this.listEmployeesUseCase = listEmployeesUseCase;
+    this.getOfficeLocationUseCase = getOfficeLocationUseCase;
+    this.updateOfficeLocationUseCase = updateOfficeLocationUseCase;
   }
 
   listEmployees = async (_req, res, next) => {
@@ -30,6 +38,24 @@ export class AdminController {
         requesterId: req.user.id,
       });
       res.json(result);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  getOfficeLocation = async (_req, res, next) => {
+    try {
+      const office = await this.getOfficeLocationUseCase.execute();
+      res.json({ office });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateOfficeLocation = async (req, res, next) => {
+    try {
+      const office = await this.updateOfficeLocationUseCase.execute(req.body);
+      res.json({ office });
     } catch (error) {
       next(error);
     }

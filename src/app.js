@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { MongoUserRepository } from './infrastructure/repositories/MongoUserRepository.js';
 import { MongoAttendanceRepository } from './infrastructure/repositories/MongoAttendanceRepository.js';
 import { MongoPermissionRepository } from './infrastructure/repositories/MongoPermissionRepository.js';
+import { MongoOfficeSettingsRepository } from './infrastructure/repositories/MongoOfficeSettingsRepository.js';
 import { BcryptPasswordHasher } from './infrastructure/security/BcryptPasswordHasher.js';
 import { JwtTokenService } from './infrastructure/security/JwtTokenService.js';
 
@@ -20,6 +21,8 @@ import { ReviewPermission } from './application/use-cases/permissions/ReviewPerm
 import { AddEmployee } from './application/use-cases/admin/AddEmployee.js';
 import { DeleteEmployee } from './application/use-cases/admin/DeleteEmployee.js';
 import { ListEmployees } from './application/use-cases/admin/ListEmployees.js';
+import { GetOfficeLocation } from './application/use-cases/admin/GetOfficeLocation.js';
+import { UpdateOfficeLocation } from './application/use-cases/admin/UpdateOfficeLocation.js';
 
 import { AuthController } from './interfaces/http/controllers/AuthController.js';
 import { AttendanceController } from './interfaces/http/controllers/AttendanceController.js';
@@ -44,11 +47,12 @@ export function createApp(env) {
   const userRepository = new MongoUserRepository();
   const attendanceRepository = new MongoAttendanceRepository();
   const permissionRepository = new MongoPermissionRepository();
+  const officeSettingsRepository = new MongoOfficeSettingsRepository();
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService(env.jwtSecret, env.jwtExpiresIn);
 
   // Use cases
-  const loginUser = new LoginUser(userRepository, passwordHasher, tokenService);
+  const loginUser = new LoginUser(userRepository, passwordHasher, tokenService, officeSettingsRepository);
   const clockIn = new ClockIn(attendanceRepository);
   const clockOut = new ClockOut(attendanceRepository);
   const getAttendanceHistory = new GetAttendanceHistory(attendanceRepository);
@@ -58,12 +62,20 @@ export function createApp(env) {
   const addEmployee = new AddEmployee(userRepository, passwordHasher);
   const deleteEmployee = new DeleteEmployee(userRepository);
   const listEmployees = new ListEmployees(userRepository);
+  const getOfficeLocation = new GetOfficeLocation(officeSettingsRepository);
+  const updateOfficeLocation = new UpdateOfficeLocation(officeSettingsRepository);
 
   // Controllers
   const authController = new AuthController(loginUser, userRepository);
   const attendanceController = new AttendanceController(clockIn, clockOut, getAttendanceHistory);
   const permissionController = new PermissionController(applyPermission, getPermissions, reviewPermission);
-  const adminController = new AdminController(addEmployee, deleteEmployee, listEmployees);
+  const adminController = new AdminController(
+    addEmployee,
+    deleteEmployee,
+    listEmployees,
+    getOfficeLocation,
+    updateOfficeLocation
+  );
 
   // Middlewares & routes
   const authMiddleware = createAuthMiddleware(tokenService);
