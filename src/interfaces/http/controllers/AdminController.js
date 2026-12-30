@@ -1,12 +1,14 @@
 export class AdminController {
   constructor(
     addEmployeeUseCase,
+    updateEmployeeUseCase,
     deleteEmployeeUseCase,
     listEmployeesUseCase,
     getOfficeLocationUseCase,
     updateOfficeLocationUseCase
   ) {
     this.addEmployeeUseCase = addEmployeeUseCase;
+    this.updateEmployeeUseCase = updateEmployeeUseCase;
     this.deleteEmployeeUseCase = deleteEmployeeUseCase;
     this.listEmployeesUseCase = listEmployeesUseCase;
     this.getOfficeLocationUseCase = getOfficeLocationUseCase;
@@ -26,6 +28,18 @@ export class AdminController {
     try {
       const employee = await this.addEmployeeUseCase.execute(req.body);
       res.status(201).json({ employee });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  updateEmployee = async (req, res, next) => {
+    try {
+      const employee = await this.updateEmployeeUseCase.execute({
+        employeeId: req.params.id,
+        ...req.body,
+      });
+      res.json({ employee });
     } catch (error) {
       next(error);
     }

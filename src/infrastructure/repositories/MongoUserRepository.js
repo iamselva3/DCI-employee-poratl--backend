@@ -36,6 +36,11 @@ export class MongoUserRepository extends IUserRepository {
     return toDomain(doc);
   }
 
+  async updateById(id, updates) {
+    const doc = await UserModel.findByIdAndUpdate(id, updates, { new: true });
+    return toDomain(doc);
+  }
+
   async deleteById(id) {
     await UserModel.findByIdAndDelete(id);
   }

@@ -6,6 +6,7 @@ export function createAdminRoutes(adminController, authMiddleware) {
   router.use(authMiddleware, requireRole('admin'));
   router.get('/employees', adminController.listEmployees);
   router.post('/employees', adminController.addEmployee);
+  router.patch('/employees/:id', adminController.updateEmployee);
   router.delete('/employees/:id', adminController.deleteEmployee);
   router.get('/office-location', adminController.getOfficeLocation);
   router.put('/office-location', adminController.updateOfficeLocation);

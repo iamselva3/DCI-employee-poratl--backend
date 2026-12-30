@@ -20,6 +20,7 @@ import { ApplyPermission } from './application/use-cases/permissions/ApplyPermis
 import { GetPermissions } from './application/use-cases/permissions/GetPermissions.js';
 import { ReviewPermission } from './application/use-cases/permissions/ReviewPermission.js';
 import { AddEmployee } from './application/use-cases/admin/AddEmployee.js';
+import { UpdateEmployee } from './application/use-cases/admin/UpdateEmployee.js';
 import { DeleteEmployee } from './application/use-cases/admin/DeleteEmployee.js';
 import { ListEmployees } from './application/use-cases/admin/ListEmployees.js';
 import { GetOfficeLocation } from './application/use-cases/admin/GetOfficeLocation.js';
@@ -61,6 +62,7 @@ export function createApp(env) {
   const getPermissions = new GetPermissions(permissionRepository);
   const reviewPermission = new ReviewPermission(permissionRepository);
   const addEmployee = new AddEmployee(userRepository, passwordHasher);
+  const updateEmployee = new UpdateEmployee(userRepository, passwordHasher);
   const deleteEmployee = new DeleteEmployee(userRepository);
   const listEmployees = new ListEmployees(userRepository);
   const getOfficeLocation = new GetOfficeLocation(officeSettingsRepository);
@@ -72,6 +74,7 @@ export function createApp(env) {
   const permissionController = new PermissionController(applyPermission, getPermissions, reviewPermission);
   const adminController = new AdminController(
     addEmployee,
+    updateEmployee,
     deleteEmployee,
     listEmployees,
     getOfficeLocation,
