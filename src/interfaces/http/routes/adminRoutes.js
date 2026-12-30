@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { requireRole } from '../middlewares/roleMiddleware.js';
+
+export function createAdminRoutes(adminController, authMiddleware) {
+  const router = Router();
+  router.use(authMiddleware, requireRole('admin'));
+  router.get('/employees', adminController.listEmployees);
+  router.post('/employees', adminController.addEmployee);
+  router.delete('/employees/:id', adminController.deleteEmployee);
+  return router;
+}

@@ -1,0 +1,93 @@
+import express from 'express';
+import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { MongoUserRepository } from './infrastructure/repositories/MongoUserRepository.js';
+import { MongoAttendanceRepository } from './infrastructure/repositories/MongoAttendanceRepository.js';
+import { MongoPermissionRepository } from './infrastructure/repositories/MongoPermissionRepository.js';
+import { BcryptPasswordHasher } from './infrastructure/security/BcryptPasswordHasher.js';
+import { JwtTokenService } from './infrastructure/security/JwtTokenService.js';
+
+import { LoginUser } from './application/use-cases/auth/LoginUser.js';
+import { ClockIn } from './application/use-cases/attendance/ClockIn.js';
+import { ClockOut } from './application/use-cases/attendance/ClockOut.js';
+import { GetAttendanceHistory } from './application/use-cases/attendance/GetAttendanceHistory.js';
+import { ApplyPermission } from './application/use-cases/permissions/ApplyPermission.js';
+import { GetPermissions } from './application/use-cases/permissions/GetPermissions.js';
+import { ReviewPermission } from './application/use-cases/permissions/ReviewPermission.js';
+import { AddEmployee } from './application/use-cases/admin/AddEmployee.js';
+import { DeleteEmployee } from './application/use-cases/admin/DeleteEmployee.js';
+import { ListEmployees } from './application/use-cases/admin/ListEmployees.js';
+
+import { AuthController } from './interfaces/http/controllers/AuthController.js';
+import { AttendanceController } from './interfaces/http/controllers/AttendanceController.js';
+import { PermissionController } from './interfaces/http/controllers/PermissionController.js';
+import { AdminController } from './interfaces/http/controllers/AdminController.js';
+
+import { createAuthMiddleware } from './interfaces/http/middlewares/authMiddleware.js';
+import { errorMiddleware } from './interfaces/http/middlewares/errorMiddleware.js';
+import { createAuthRoutes } from './interfaces/http/routes/authRoutes.js';
+import { createAttendanceRoutes } from './interfaces/http/routes/attendanceRoutes.js';
+import { createPermissionRoutes } from './interfaces/http/routes/permissionRoutes.js';
+import { createAdminRoutes } from './interfaces/http/routes/adminRoutes.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+export function createApp(env) {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  // Infrastructure dependencies
+  const userRepository = new MongoUserRepository();
+  const attendanceRepository = new MongoAttendanceRepository();
+  const permissionRepository = new MongoPermissionRepository();
+  const passwordHasher = new BcryptPasswordHasher();
+  const tokenService = new JwtTokenService(env.jwtSecret, env.jwtExpiresIn);
+
+  // Use cases
+  const loginUser = new LoginUser(userRepository, passwordHasher, tokenService);
+  const clockIn = new ClockIn(attendanceRepository);
+  const clockOut = new ClockOut(attendanceRepository);
+  const getAttendanceHistory = new GetAttendanceHistory(attendanceRepository);
+  const applyPermission = new ApplyPermission(permissionRepository);
+  const getPermissions = new GetPermissions(permissionRepository);
+  const reviewPermission = new ReviewPermission(permissionRepository);
+  const addEmployee = new AddEmployee(userRepository, passwordHasher);
+  const deleteEmployee = new DeleteEmployee(userRepository);
+  const listEmployees = new ListEmployees(userRepository);
+
+  // Controllers
+  const authController = new AuthController(loginUser, userRepository);
+  const attendanceController = new AttendanceController(clockIn, clockOut, getAttendanceHistory);
+  const permissionController = new PermissionController(applyPermission, getPermissions, reviewPermission);
+  const adminController = new AdminController(addEmployee, deleteEmployee, listEmployees);
+
+  // Middlewares & routes
+  const authMiddleware = createAuthMiddleware(tokenService);
+
+  app.get('/api/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  app.use('/api/auth', createAuthRoutes(authController, authMiddleware));
+  app.use('/api/attendance', createAttendanceRoutes(attendanceController, authMiddleware));
+  app.use('/api/permissions', createPermissionRoutes(permissionController, authMiddleware));
+  app.use('/api/admin', createAdminRoutes(adminController, authMiddleware));
+
+  // Serve built React frontend in production (or whenever dist exists)
+  const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+  if (fs.existsSync(frontendDistPath)) {
+    app.use(express.static(frontendDistPath));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/')) return next();
+      return res.sendFile(path.join(frontendDistPath, 'index.html'));
+    });
+  }
+
+  app.use(errorMiddleware);
+
+  return { app, userRepository, passwordHasher };
+}
