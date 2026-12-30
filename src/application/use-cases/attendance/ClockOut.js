@@ -6,7 +6,7 @@ export class ClockOut {
   }
 
   async execute({ userId }) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: process.env.TZ || 'Asia/Kolkata' });
     const existing = await this.attendanceRepository.findByUserAndDate(userId, today);
 
     if (!existing) {

@@ -9,7 +9,7 @@ export class LoginUser {
     this.officeSettingsRepository = officeSettingsRepository;
   }
 
-  async execute({ email, password, latitude, longitude }) {
+  async execute({ email, password, latitude, longitude, accuracy }) {
     if (!email || !password) {
       throw new AppError('Email and password are required', 400);
     }
@@ -36,7 +36,8 @@ export class LoginUser {
         }
 
         const distance = calculateDistanceMeters(lat, lon, office.latitude, office.longitude);
-        if (distance > office.radiusMeters) {
+        const accuracyBuffer = Number.isFinite(Number(accuracy)) ? Math.min(Math.max(Number(accuracy), 0), 100) : 0;
+        if (distance > office.radiusMeters + accuracyBuffer) {
           throw new AppError('Office away', 403);
         }
       }
