@@ -1,5 +1,6 @@
 import express from 'express';
 import cors from 'cors';
+import mongoose from 'mongoose';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -80,9 +81,20 @@ export function createApp(env) {
   // Middlewares & routes
   const authMiddleware = createAuthMiddleware(tokenService);
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok' });
-  });
+  const healthHandler = (_req, res) => {
+    const dbConnected = mongoose.connection.readyState === 1;
+    res.status(dbConnected ? 200 : 503).json({
+      status: dbConnected ? 'ok' : 'degraded',
+      db: dbConnected ? 'connected' : 'disconnected',
+      uptimeSeconds: Math.floor(process.uptime()),
+      timestamp: new Date().toISOString(),
+    });
+  };
+
+  app.get('/health', healthHandler);
+  app.head('/health', (_req, res) => res.sendStatus(mongoose.connection.readyState === 1 ? 200 : 503));
+  app.get('/api/health', healthHandler);
+  app.head('/api/health', (_req, res) => res.sendStatus(mongoose.connection.readyState === 1 ? 200 : 503));
 
   app.use('/api/auth', createAuthRoutes(authController, authMiddleware));
   app.use('/api/attendance', createAttendanceRoutes(attendanceController, authMiddleware));
