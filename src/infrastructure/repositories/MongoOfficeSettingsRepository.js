@@ -6,6 +6,7 @@ function toDomain(doc) {
   if (!doc) return null;
   return new OfficeSettings({
     id: doc._id.toString(),
+    enabled: Boolean(doc.enabled),
     officeName: doc.officeName,
     latitude: doc.latitude,
     longitude: doc.longitude,
@@ -20,10 +21,10 @@ export class MongoOfficeSettingsRepository extends IOfficeSettingsRepository {
     return toDomain(doc);
   }
 
-  async saveSettings({ officeName, latitude, longitude, radiusMeters }) {
+  async saveSettings({ enabled, officeName, latitude, longitude, radiusMeters }) {
     const doc = await OfficeSettingsModel.findOneAndUpdate(
       { key: 'default' },
-      { key: 'default', officeName, latitude, longitude, radiusMeters },
+      { key: 'default', enabled: Boolean(enabled), officeName, latitude, longitude, radiusMeters },
       { upsert: true, new: true }
     );
     return toDomain(doc);

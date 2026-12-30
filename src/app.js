@@ -71,7 +71,7 @@ export function createApp(env) {
   const updateOfficeLocation = new UpdateOfficeLocation(officeSettingsRepository);
 
   // Controllers
-  const authController = new AuthController(loginUser, userRepository);
+  const authController = new AuthController(loginUser, userRepository, officeSettingsRepository);
   const attendanceController = new AttendanceController(clockIn, clockOut, getAttendanceHistory);
   const permissionController = new PermissionController(
     applyPermission,

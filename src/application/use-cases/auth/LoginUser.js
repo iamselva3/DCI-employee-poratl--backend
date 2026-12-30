@@ -25,10 +25,10 @@ export class LoginUser {
       throw new AppError('Invalid email or password', 401);
     }
 
-    // Enforce 100m office geofence for employees when office location is configured
+    // Enforce office geofence for employees only when enabled by admin
     if (!user.isAdmin() && this.officeSettingsRepository) {
       const office = await this.officeSettingsRepository.getSettings();
-      if (office) {
+      if (office && office.enabled) {
         const lat = Number(latitude);
         const lon = Number(longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) {

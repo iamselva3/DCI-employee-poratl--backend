@@ -1,6 +1,15 @@
 export class OfficeSettings {
-  constructor({ id, officeName = 'Main Office', latitude, longitude, radiusMeters = 100, updatedAt }) {
+  constructor({
+    id,
+    enabled = false,
+    officeName = 'Main Office',
+    latitude,
+    longitude,
+    radiusMeters = 100,
+    updatedAt,
+  }) {
     this.id = id;
+    this.enabled = enabled;
     this.officeName = officeName;
     this.latitude = latitude;
     this.longitude = longitude;
