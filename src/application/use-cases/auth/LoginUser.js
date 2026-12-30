@@ -37,10 +37,7 @@ export class LoginUser {
 
         const distance = calculateDistanceMeters(lat, lon, office.latitude, office.longitude);
         if (distance > office.radiusMeters) {
-          throw new AppError(
-            `You are not in the office (${Math.round(distance)}m away, must be within ${office.radiusMeters}m of ${office.officeName})`,
-            403
-          );
+          throw new AppError('Office away', 403);
         }
       }
     }
