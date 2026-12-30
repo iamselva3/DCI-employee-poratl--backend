@@ -5,7 +5,8 @@ export class AdminController {
     deleteEmployeeUseCase,
     listEmployeesUseCase,
     getOfficeLocationUseCase,
-    updateOfficeLocationUseCase
+    updateOfficeLocationUseCase,
+    payrollRepository = null
   ) {
     this.addEmployeeUseCase = addEmployeeUseCase;
     this.updateEmployeeUseCase = updateEmployeeUseCase;
@@ -13,6 +14,7 @@ export class AdminController {
     this.listEmployeesUseCase = listEmployeesUseCase;
     this.getOfficeLocationUseCase = getOfficeLocationUseCase;
     this.updateOfficeLocationUseCase = updateOfficeLocationUseCase;
+    this.payrollRepository = payrollRepository;
   }
 
   listEmployees = async (_req, res, next) => {
@@ -72,6 +74,29 @@ export class AdminController {
       res.json({ office });
     } catch (error) {
       next(error);
+    }
+  };
+
+  getPayroll = async (req, res, next) => {
+    try {
+      const month = req.query.month || new Date().toISOString().slice(0, 7);
+      const records = this.payrollRepository ? await this.payrollRepository.findByMonth(month) : [];
+      res.json({ month, records });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  importPayroll = async (req, res, next) => {
+    try {
+      const { month, rows } = req.body;
+      if (!month || !Array.isArray(rows)) {
+        return res.status(400).json({ error: 'Month and rows array are required' });
+      }
+      const records = this.payrollRepository ? await this.payrollRepository.bulkUpsert(month, rows) : [];
+      return res.json({ month, records });
+    } catch (error) {
+      return next(error);
     }
   };
 }

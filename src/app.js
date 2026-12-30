@@ -9,6 +9,7 @@ import { MongoUserRepository } from './infrastructure/repositories/MongoUserRepo
 import { MongoAttendanceRepository } from './infrastructure/repositories/MongoAttendanceRepository.js';
 import { MongoPermissionRepository } from './infrastructure/repositories/MongoPermissionRepository.js';
 import { MongoOfficeSettingsRepository } from './infrastructure/repositories/MongoOfficeSettingsRepository.js';
+import { MongoPayrollRepository } from './infrastructure/repositories/MongoPayrollRepository.js';
 import { BcryptPasswordHasher } from './infrastructure/security/BcryptPasswordHasher.js';
 import { JwtTokenService } from './infrastructure/security/JwtTokenService.js';
 
@@ -53,6 +54,7 @@ export function createApp(env) {
   const attendanceRepository = new MongoAttendanceRepository();
   const permissionRepository = new MongoPermissionRepository();
   const officeSettingsRepository = new MongoOfficeSettingsRepository();
+  const payrollRepository = new MongoPayrollRepository();
   const passwordHasher = new BcryptPasswordHasher();
   const tokenService = new JwtTokenService(env.jwtSecret, env.jwtExpiresIn);
 
@@ -95,7 +97,8 @@ export function createApp(env) {
     deleteEmployee,
     listEmployees,
     getOfficeLocation,
-    updateOfficeLocation
+    updateOfficeLocation,
+    payrollRepository
   );
 
   // Middlewares & routes

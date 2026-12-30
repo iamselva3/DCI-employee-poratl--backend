@@ -10,5 +10,7 @@ export function createAdminRoutes(adminController, authMiddleware) {
   router.delete('/employees/:id', adminController.deleteEmployee);
   router.get('/office-location', adminController.getOfficeLocation);
   router.put('/office-location', adminController.updateOfficeLocation);
+  router.get('/payroll', adminController.getPayroll);
+  router.post('/payroll/import', adminController.importPayroll);
   return router;
 }
