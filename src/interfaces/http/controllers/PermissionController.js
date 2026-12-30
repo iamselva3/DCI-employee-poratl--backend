@@ -1,8 +1,14 @@
 export class PermissionController {
-  constructor(applyPermissionUseCase, getPermissionsUseCase, reviewPermissionUseCase) {
+  constructor(
+    applyPermissionUseCase,
+    getPermissionsUseCase,
+    reviewPermissionUseCase,
+    assignPermissionUseCase
+  ) {
     this.applyPermissionUseCase = applyPermissionUseCase;
     this.getPermissionsUseCase = getPermissionsUseCase;
     this.reviewPermissionUseCase = reviewPermissionUseCase;
+    this.assignPermissionUseCase = assignPermissionUseCase;
   }
 
   apply = async (req, res, next) => {
@@ -43,6 +49,22 @@ export class PermissionController {
         adminNote: req.body.adminNote || '',
       });
       res.json({ permission });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  assignByAdmin = async (req, res, next) => {
+    try {
+      const permission = await this.assignPermissionUseCase.execute({
+        employeeId: req.body.employeeId,
+        type: req.body.type || 'Leave',
+        date: req.body.date,
+        hours: req.body.hours || '',
+        reason: req.body.reason || '',
+        adminId: req.user.id,
+      });
+      res.status(201).json({ permission });
     } catch (error) {
       next(error);
     }

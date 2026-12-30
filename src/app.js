@@ -19,6 +19,7 @@ import { GetAttendanceHistory } from './application/use-cases/attendance/GetAtte
 import { ApplyPermission } from './application/use-cases/permissions/ApplyPermission.js';
 import { GetPermissions } from './application/use-cases/permissions/GetPermissions.js';
 import { ReviewPermission } from './application/use-cases/permissions/ReviewPermission.js';
+import { AssignPermission } from './application/use-cases/permissions/AssignPermission.js';
 import { AddEmployee } from './application/use-cases/admin/AddEmployee.js';
 import { UpdateEmployee } from './application/use-cases/admin/UpdateEmployee.js';
 import { DeleteEmployee } from './application/use-cases/admin/DeleteEmployee.js';
@@ -61,6 +62,7 @@ export function createApp(env) {
   const applyPermission = new ApplyPermission(permissionRepository);
   const getPermissions = new GetPermissions(permissionRepository);
   const reviewPermission = new ReviewPermission(permissionRepository);
+  const assignPermission = new AssignPermission(permissionRepository, userRepository);
   const addEmployee = new AddEmployee(userRepository, passwordHasher);
   const updateEmployee = new UpdateEmployee(userRepository, passwordHasher);
   const deleteEmployee = new DeleteEmployee(userRepository);
@@ -71,7 +73,12 @@ export function createApp(env) {
   // Controllers
   const authController = new AuthController(loginUser, userRepository);
   const attendanceController = new AttendanceController(clockIn, clockOut, getAttendanceHistory);
-  const permissionController = new PermissionController(applyPermission, getPermissions, reviewPermission);
+  const permissionController = new PermissionController(
+    applyPermission,
+    getPermissions,
+    reviewPermission,
+    assignPermission
+  );
   const adminController = new AdminController(
     addEmployee,
     updateEmployee,
@@ -82,7 +89,7 @@ export function createApp(env) {
   );
 
   // Middlewares & routes
-  const authMiddleware = createAuthMiddleware(tokenService);
+  const authMiddleware = createAuthMiddleware(tokenService, userRepository);
 
   const healthHandler = (_req, res) => {
     const dbConnected = mongoose.connection.readyState === 1;
