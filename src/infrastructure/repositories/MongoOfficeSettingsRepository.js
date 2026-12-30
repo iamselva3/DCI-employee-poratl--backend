@@ -11,6 +11,7 @@ function toDomain(doc) {
     latitude: doc.latitude,
     longitude: doc.longitude,
     radiusMeters: doc.radiusMeters,
+    lunchBreakLimitMinutes: doc.lunchBreakLimitMinutes ?? 30,
     updatedAt: doc.updatedAt,
   });
 }
@@ -21,10 +22,18 @@ export class MongoOfficeSettingsRepository extends IOfficeSettingsRepository {
     return toDomain(doc);
   }
 
-  async saveSettings({ enabled, officeName, latitude, longitude, radiusMeters }) {
+  async saveSettings({ enabled, officeName, latitude, longitude, radiusMeters, lunchBreakLimitMinutes }) {
     const doc = await OfficeSettingsModel.findOneAndUpdate(
       { key: 'default' },
-      { key: 'default', enabled: Boolean(enabled), officeName, latitude, longitude, radiusMeters },
+      {
+        key: 'default',
+        enabled: Boolean(enabled),
+        officeName,
+        latitude,
+        longitude,
+        radiusMeters,
+        lunchBreakLimitMinutes,
+      },
       { upsert: true, new: true }
     );
     return toDomain(doc);

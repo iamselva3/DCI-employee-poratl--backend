@@ -6,6 +6,7 @@ export class OfficeSettings {
     latitude,
     longitude,
     radiusMeters = 100,
+    lunchBreakLimitMinutes = 30,
     updatedAt,
   }) {
     this.id = id;
@@ -14,6 +15,7 @@ export class OfficeSettings {
     this.latitude = latitude;
     this.longitude = longitude;
     this.radiusMeters = radiusMeters;
+    this.lunchBreakLimitMinutes = lunchBreakLimitMinutes;
     this.updatedAt = updatedAt;
   }
 }

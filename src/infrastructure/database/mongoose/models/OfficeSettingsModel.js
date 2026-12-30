@@ -8,6 +8,7 @@ const officeSettingsSchema = new mongoose.Schema(
     latitude: { type: Number, default: 0 },
     longitude: { type: Number, default: 0 },
     radiusMeters: { type: Number, default: 100 },
+    lunchBreakLimitMinutes: { type: Number, default: 30 },
   },
   { timestamps: true }
 );

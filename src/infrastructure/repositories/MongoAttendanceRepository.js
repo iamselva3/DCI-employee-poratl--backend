@@ -11,6 +11,10 @@ function toDomain(doc) {
     date: doc.date,
     clockIn: doc.clockIn,
     clockOut: doc.clockOut,
+    lunchStart: doc.lunchStart,
+    lunchEnd: doc.lunchEnd,
+    lunchMinutes: doc.lunchMinutes || 0,
+    excessLunchMinutes: doc.excessLunchMinutes || 0,
     totalMinutes: doc.totalMinutes,
   });
 }
@@ -33,6 +37,11 @@ export class MongoAttendanceRepository extends IAttendanceRepository {
 
   async create(data) {
     const doc = await AttendanceModel.create(data);
+    return toDomain(doc);
+  }
+
+  async updateById(id, updates) {
+    const doc = await AttendanceModel.findByIdAndUpdate(id, updates, { new: true });
     return toDomain(doc);
   }
 

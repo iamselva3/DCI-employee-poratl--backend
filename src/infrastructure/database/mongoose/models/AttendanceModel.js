@@ -7,6 +7,10 @@ const attendanceSchema = new mongoose.Schema(
     date: { type: String, required: true }, // YYYY-MM-DD
     clockIn: { type: Date, required: true },
     clockOut: { type: Date, default: null },
+    lunchStart: { type: Date, default: null },
+    lunchEnd: { type: Date, default: null },
+    lunchMinutes: { type: Number, default: 0 },
+    excessLunchMinutes: { type: Number, default: 0 },
     totalMinutes: { type: Number, default: 0 },
   },
   { timestamps: true }

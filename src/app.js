@@ -15,6 +15,8 @@ import { JwtTokenService } from './infrastructure/security/JwtTokenService.js';
 import { LoginUser } from './application/use-cases/auth/LoginUser.js';
 import { ClockIn } from './application/use-cases/attendance/ClockIn.js';
 import { ClockOut } from './application/use-cases/attendance/ClockOut.js';
+import { StartLunch } from './application/use-cases/attendance/StartLunch.js';
+import { EndLunch } from './application/use-cases/attendance/EndLunch.js';
 import { GetAttendanceHistory } from './application/use-cases/attendance/GetAttendanceHistory.js';
 import { ApplyPermission } from './application/use-cases/permissions/ApplyPermission.js';
 import { GetPermissions } from './application/use-cases/permissions/GetPermissions.js';
@@ -57,7 +59,9 @@ export function createApp(env) {
   // Use cases
   const loginUser = new LoginUser(userRepository, passwordHasher, tokenService, officeSettingsRepository);
   const clockIn = new ClockIn(attendanceRepository);
-  const clockOut = new ClockOut(attendanceRepository);
+  const clockOut = new ClockOut(attendanceRepository, officeSettingsRepository);
+  const startLunch = new StartLunch(attendanceRepository);
+  const endLunch = new EndLunch(attendanceRepository);
   const getAttendanceHistory = new GetAttendanceHistory(attendanceRepository);
   const applyPermission = new ApplyPermission(permissionRepository);
   const getPermissions = new GetPermissions(permissionRepository);
@@ -72,7 +76,13 @@ export function createApp(env) {
 
   // Controllers
   const authController = new AuthController(loginUser, userRepository, officeSettingsRepository);
-  const attendanceController = new AttendanceController(clockIn, clockOut, getAttendanceHistory);
+  const attendanceController = new AttendanceController(
+    clockIn,
+    clockOut,
+    startLunch,
+    endLunch,
+    getAttendanceHistory
+  );
   const permissionController = new PermissionController(
     applyPermission,
     getPermissions,

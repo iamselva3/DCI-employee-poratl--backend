@@ -1,7 +1,15 @@
 export class AttendanceController {
-  constructor(clockInUseCase, clockOutUseCase, getAttendanceHistoryUseCase) {
+  constructor(
+    clockInUseCase,
+    clockOutUseCase,
+    startLunchUseCase,
+    endLunchUseCase,
+    getAttendanceHistoryUseCase
+  ) {
     this.clockInUseCase = clockInUseCase;
     this.clockOutUseCase = clockOutUseCase;
+    this.startLunchUseCase = startLunchUseCase;
+    this.endLunchUseCase = endLunchUseCase;
     this.getAttendanceHistoryUseCase = getAttendanceHistoryUseCase;
   }
 
@@ -20,6 +28,28 @@ export class AttendanceController {
   clockOut = async (req, res, next) => {
     try {
       const record = await this.clockOutUseCase.execute({
+        userId: req.user.id,
+      });
+      res.json({ record });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  startLunch = async (req, res, next) => {
+    try {
+      const record = await this.startLunchUseCase.execute({
+        userId: req.user.id,
+      });
+      res.json({ record });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  endLunch = async (req, res, next) => {
+    try {
+      const record = await this.endLunchUseCase.execute({
         userId: req.user.id,
       });
       res.json({ record });
