@@ -10,6 +10,7 @@ function toDomain(doc) {
     userName: doc.userName,
     type: doc.type,
     date: doc.date,
+    hours: doc.hours || '',
     reason: doc.reason,
     status: doc.status,
     adminNote: doc.adminNote,

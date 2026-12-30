@@ -11,6 +11,7 @@ export class PermissionRequest {
     userName,
     type,
     date,
+    hours = '',
     reason,
     status = PERMISSION_STATUS.PENDING,
     adminNote = '',
@@ -22,6 +23,7 @@ export class PermissionRequest {
     this.userName = userName;
     this.type = type;
     this.date = date;
+    this.hours = hours;
     this.reason = reason;
     this.status = status;
     this.adminNote = adminNote;

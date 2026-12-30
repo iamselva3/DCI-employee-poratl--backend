@@ -12,6 +12,7 @@ export class PermissionController {
         userName: req.user.name,
         type: req.body.type,
         date: req.body.date,
+        hours: req.body.hours || '',
         reason: req.body.reason,
       });
       res.status(201).json({ permission });

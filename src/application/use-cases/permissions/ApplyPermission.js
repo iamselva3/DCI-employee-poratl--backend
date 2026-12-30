@@ -6,7 +6,7 @@ export class ApplyPermission {
     this.permissionRepository = permissionRepository;
   }
 
-  async execute({ userId, userName, type, date, reason }) {
+  async execute({ userId, userName, type, date, hours = '', reason }) {
     if (!type || !date || !reason?.trim()) {
       throw new AppError('Permission type, date, and reason are required', 400);
     }
@@ -16,6 +16,7 @@ export class ApplyPermission {
       userName,
       type,
       date,
+      hours: hours?.trim() || '',
       reason: reason.trim(),
       status: PERMISSION_STATUS.PENDING,
     });

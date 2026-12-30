@@ -10,6 +10,7 @@ const permissionSchema = new mongoose.Schema(
       required: true,
     },
     date: { type: String, required: true },
+    hours: { type: String, default: '', trim: true },
     reason: { type: String, required: true, trim: true },
     status: {
       type: String,
